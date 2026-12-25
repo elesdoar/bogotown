@@ -1,3 +1,4 @@
+import {prendas as prendasReales} from './prendasPersonas.js'
 import {museoTM,interior127,andenVerde} from './sedes.js'
 import {prepararCupe} from './coupe.js'
 import {altura} from './relieve.js'
@@ -90,11 +91,22 @@ async function cargar(k){
    return new Promise(r=>setTimeout(r,0)).then(()=>{inicio=performance.now()})
   })
   plantillas.set(k,{gltf,clone:modelo.clone,ciclos:ciclos(gltf),...unido})
-  if(unido.realista)void cargarLejos(k)
+  if(unido.realista){marcarPrenda(k,gltf);void cargarLejos(k)}
   clases.set(gltf.asset?.extras?.realista?gltf.asset.extras.tipo??0:k,k)
  }catch(e){console.warn(e);prox=performance.now()+10000}finally{pendiente=null}
 }
 
+// Los vértices de la prenda de arriba van marcados para teñirla por peatón. El nivel lejano hereda el atributo.
+function marcarPrenda(k,gltf){
+ const [luz,total,...tramos]=prendasReales[k]??[],g=gltf.scene.getObjectByProperty('isSkinnedMesh',true)?.geometry
+ if(!luz||g?.attributes.position.count!==total)return
+ if(!g.attributes.prendaTenida){
+  const a=new Uint8Array(total)
+  for(let i=0,j=0;i+1<tramos.length;i+=2){j+=tramos[i];a.fill(255,j,j+=tramos[i+1])}
+  g.setAttribute('prendaTenida',new T.BufferAttribute(a,1,true))
+ }
+ g.userData.luzPrenda=luz
+}
 // Nivel lejano de la persona realista (source/personas/lejos.mjs): ~1.300
 // triángulos con los mismos vértices, la misma piel y la misma textura; solo
 // cambia el índice. Se usa a más de LEJOS m. ?peatonesLejos=m lo cambia.
@@ -132,6 +144,17 @@ function ciclos(gltf){
 const camisetas=[0x486785,0x8a3432,0x2b554e,0xe5ddd0,0x292838,0xc57c3e,0x335066,0x514b49]
 const prendas=[0xd49834,0x792d41,0xe0d7cb,0x527063,0x456090,0xb45d4a,0x343340,0x978078]
 const sastres=[0x343840,0x394b60,0x243146,0x574e4c,0x2c3034,0x454957,0x625d56,0x533143]
+// Tonos de calle bogotana para sacos y chaquetas de las personas realistas; los de oficina son sobrios.
+const sacos=[0x1f2a44,0x5a1f2b,0x2e4a38,0x8a6a45,0x4a4d52,0x7d8288,0x3c5a7d,0xcfc6b4,0x6b3f2a,0x9c4a30,0x26262a,0xa9863c],oficinas=[0x1f2a44,0x26262a,0x4a4d52,0x4b3a30,0x3c4d66,0x6d7074]
+const camisas=[0xb9cbe0,0xe4c9cb,0xe6dfcd,0xc3ccd2]
+// Color y luz media de la prenda. La tela oscura no se aclara más de cinco veces: saldría el grano de la imagen.
+function teñirPrenda(q,luz,oficina){
+ const v=q.tinte={value:new T.Vector4(0,0,0,0)},s=q.id>>>5
+ if(!luz||s%4===0)return v
+ const c=new T.Color(paleta(luz>.6?camisas:oficina?oficinas:sacos,s>>>3)),l=.2126*c.r+.7152*c.g+.0722*c.b
+ c.multiplyScalar(min(1,5*luz/l));v.value.set(c.r,c.g,c.b,luz)
+ return v
+}
 const pelo=[0x36291e,0x4c382c,0x683921,0x241d19,0x915d3c,0x392623,0x483027,0x756357]
 const telas={hair:1,denim:2,oxford:2,jersey:3,rib:3,suiting:3,mesh:4,leather:4}
 const paleta=(a,s)=>a[s%a.length]
@@ -234,7 +257,7 @@ vec3 confeccion(vec3 c){
 function vestir(m,q,modelo){
  if(modelo.realista){
   // La persona realista trae cara, piel y ropa en su textura: no lleva
-  // confección ni rasgos generados. Solo varía un poco la exposición.
+  // confección ni rasgos generados. Varían la exposición y el tinte de la prenda.
   m.userData.tejidos=modelo.maps
   m.color.setScalar(.93+(q.id%15)*.01)
   q.holgura=0;q.guino={value:0};q.peinado=new T.Vector2(1,0)
@@ -1201,10 +1224,16 @@ function animar(q,dt,t,x,z,d){
 function entradaLejana(m,q,realista){
  const anterior=m.onBeforeCompile
  q.cobertura={value:1}
- m.customProgramCacheKey=()=>realista?'persona-real-entrada':'chico-persona-11'
+ m.customProgramCacheKey=()=>realista?'persona-real-tinte':'chico-persona-11'
  m.onBeforeCompile=(shader,renderer)=>{
   anterior.call(m,shader,renderer)
   shader.uniforms.coberturaPeaton=q.cobertura
+  if(realista){
+   shader.uniforms.tinte=q.tinte
+   shader.vertexShader='attribute float prendaTenida; varying float esPrenda;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n esPrenda=prendaTenida;')
+   shader.fragmentShader='uniform vec4 tinte; varying float esPrenda;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    if(tinte.w>0.&&esPrenda>.5)diffuseColor.rgb=tinte.rgb*min(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))/tinte.w,2.4);`)
+  }
   shader.fragmentShader='uniform float coberturaPeaton;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(coberturaPeaton<1.&&fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=coberturaPeaton)discard;
@@ -1220,6 +1249,7 @@ function crear(q){
  g.scale.set(h*w,h,h*(.971+((q.id>>>13)%83)*.001))
  g.traverse(m=>{if(m.isSkinnedMesh){
   m.material=m.material.clone();q.material=m.material;vestir(m.material,q,modelo)
+  if(modelo.realista)teñirPrenda(q,m.geometry.userData.luzPrenda,q.tipo>1)
   entradaLejana(m.material,q,modelo.realista)
  }})
  q.sombra=contacto();g.add(q.sombra)

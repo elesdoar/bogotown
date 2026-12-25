@@ -8,6 +8,7 @@ import {readFile} from 'node:fs/promises'
 import {gunzipSync} from 'node:zlib'
 import {realistas} from '../dist/modelosPersonas.js'
 import {GLTFLoader} from '../dist/GLTFLoader.js'
+import {prendas} from '../dist/prendasPersonas.js'
 
 globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:128,height:128,close(){}})
@@ -188,6 +189,27 @@ for(const clave of claves){
  assert.deepEqual(mallas[0].skeleton.bones.map(b=>b.name),ESQUELETO.map(e=>e[0]),en('huesos cargados'))
  assert.ok(mallas[0].material.map,en('material sin mapa'))
  for(const c of g.animations)for(const p of c.tracks)assert.ok(g.scene.getObjectByName(p.name.split('.')[0]),en('pista suelta '+p.name))
+ // La prenda que se tiñe (source/personas/prendas.py) corresponde a esta malla:
+ // si el modelo cambia hay que volver a correr el script.
+ if(prendas[clave]){
+  const [luz,total,...tramos]=prendas[clave]
+  assert.equal(total,mallas[0].geometry.attributes.position.count,en('prenda medida en otra malla'))
+  assert.ok(luz>0&&luz<1,en('luz de la prenda'))
+  assert.ok(tramos.length%2===0&&tramos.every((n,i)=>Number.isInteger(n)&&(n>0||i===0)),en('tramos de la prenda'))
+  assert.ok(tramos.reduce((a,n)=>a+n,0)<=total,en('prenda fuera de la malla'))
+  const {position,skinIndex,skinWeight}=mallas[0].geometry.attributes,huesos=mallas[0].skeleton.bones
+  let v=0,cabeza=0,dentro=0
+  tramos.forEach((n,i)=>{
+   if(i%2)for(let k=v;k<v+n;k++){
+    dentro++
+    for(let c=0;c<4;c++)if(huesos[skinIndex.getComponent(k,c)].name==='Head')cabeza+=skinWeight.getComponent(k,c)
+   }
+   v+=n
+  })
+  assert.ok(dentro>300,en('prenda incompleta'))
+  assert.ok(cabeza/dentro<.02,en('el tinte llega a la cabeza'))
+ }
  tabla.push({clave,tipo:x.tipo,triangulos,vertices,KB:Math.round(comprimido.length/1024),textura:ancho+'×'+alto,alto:+maxY.toFixed(2)})
 }
+for(const clave of ['rappi01','repartidor01','obrero01','vigilante01','enfermera01','policia01'])assert.ok(!prendas[clave],clave+': el uniforme conserva su color')
 console.table(tabla)
