@@ -95,7 +95,9 @@ scene.add(hemi,sun,sun.target);sun.castShadow=true
 const sh=sun.shadow,radio=52*7/6
 sh.mapSize.setScalar(software?1200:mobile?1792:3584)
 Object.assign(sh.camera,{left:-radio,right:radio,top:radio,bottom:-radio,near:2,far:238})
-sh.normalBias=.019;sh.bias=-.00006
+// Las calles de barrio comparten la piel de dos caras de las casas y proyectan sombra: con menos
+// margen se la hacen a sí mismas y salen rayadas.
+sh.normalBias=.038;sh.bias=-.00006
 // Three cuenta juntas las texturas de vértice y de fragmento, pero las compara con
 // el límite del fragmento. El aviso debe salir sólo al pasar el límite conjunto.
 renderer.capabilities.maxTextures=gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS)
