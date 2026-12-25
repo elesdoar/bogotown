@@ -76,6 +76,15 @@ for(let i=0;i<=180;i++){
 }
 assert.ok(simultaneos>12,simultaneos)
 assert.ok(vista?.peso>.99&&Math.abs(vista.constante-13.07)<.001)
+// Un índice con sobrante no deja paños con medidas NaN, que apagaban todos los espejos.
+{
+ const otra=new T.PerspectiveCamera(71,1.7,.085,17000),propio=planos(T,otra),g=new T.PlaneGeometry(10,5)
+ g.setIndex([...g.index.array,0,1])
+ const m=new T.Mesh(g,new T.MeshBasicMaterial());m.material.userData={espejo:true};m.updateMatrixWorld()
+ propio.agregar(m);otra.position.set(0,0,6);otra.updateMatrixWorld()
+ let v;for(let i=0;i<18;i++)v=propio.elegir(1000+16*i)
+ assert.ok(v?.peso>.9&&[v.marco.l,v.marco.r,v.marco.b,v.marco.h].every(Number.isFinite),JSON.stringify(v?.marco))
+}
 console.log('Balcony 93 estable durante 100 pasos. Dos espejos completos en',simultaneos,'ángulos del giro.')
 
 // Un lote de fachadas y las mismas ventanas por separado han de elegir
