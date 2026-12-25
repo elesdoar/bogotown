@@ -55,10 +55,10 @@ export const paradasUrbanas=[
  [
   "usme",
   "Usme Pueblo",
-  "Calle 137 Sur",
-  3132.6,
-  23944.6,
-  -1.204,
+  "Carrera 14A",
+  3223.1,
+  23883.3,
+  -2.695,
   0.105
  ],
  [
@@ -208,11 +208,11 @@ export const paradasUrbanas=[
  [
   "corabastos",
   "Corabastos",
-  "Avenida Carrera 80",
-  -7893.3,
-  10246.7,
-  -2.868,
-  0.105
+  "Corabastos · Bodegas",
+  -8180.8,
+  9895,
+  2.747,
+  0.05
  ],
  [
   "biblioteca",

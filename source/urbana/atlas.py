@@ -16,7 +16,7 @@ lugares=[
 ('aeropuerto','Aeropuerto El Dorado · Fontibón',4.6900,-74.1309),
 ('suba','Plaza Fundacional de Suba',4.7414,-74.0839),
 ('kennedy','Kennedy Central',4.6182,-74.1544),
-('usme','Usme Pueblo',4.4727,-74.1261),
+('usme','Usme Pueblo',4.47184,-74.12542),
 ('bosa','Bosa Central',4.6097,-74.1839),
 ('portalnorte','Portal del Norte · Usaquén',4.7544,-74.0467),
 ('bolivar','Parque Simón Bolívar · Teusaquillo',4.6578,-74.0937),
@@ -69,6 +69,9 @@ for tag,name,lat,lon in lugares:
     if tag=='aeropuerto':
         # Borde occidental de Salidas, en el tablero que pasa sobre Llegadas.
         d=[tag,name,'Terminal 1 · Salidas · Piso 2',-9849.8,2509,-2.18,.08,6.2]
+    elif tag=='corabastos':
+        # Vía interior entre bodegas. El eje con nombre más cercano es la avenida, sin la plaza a la vista.
+        d=[tag,name,'Corabastos · Bodegas',-8180.8,9895,2.747,.05]
     elif tag=='monserrate':
         # La estación inferior pertenece al atlas anterior (norte/12_31).
         # Proyectar el ancla del IDT sobre su calzada y mirar al acceso.
