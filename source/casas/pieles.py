@@ -117,6 +117,11 @@ col,h,_=hiladas(22,9,.0032,['#8b7866','#a8957c','#6d6258','#b9a78e','#7f8272','#
 # El sol y la exposición del juego saturan: acercar los ladrillos a su gris.
 for k,(f,b) in {'tolete':(.8,1.16),'quemado':(.78,1.3),'bloque':(.7,1.12),'tableta':(.82,1.2),'laja':(.9,1.12),'teja':(.85,1.3),'adoquin':(.9,1.05),'tablon':(.85,1.1)}.items():
     j=next(i for i,q in enumerate(pieles) if q[0]==k);n,l,col,h=pieles[j];m=(col@[.2126,.7152,.0722])[...,None];pieles[j]=(n,l,np.clip((m+(col-m)*f)*b,0,1),h)
+# Los muros más vistos se modelan en Blender (muros/muros.py): aquí toman la luz media y casi el tono de su dibujo.
+def modelada(n):return os.path.join(os.path.dirname(os.path.abspath(__file__)),'muros',n+'.webp')
+for k,(n,l,col,h) in enumerate(pieles):
+    if not os.path.exists(modelada(n)):continue
+    q=np.asarray(Image.open(modelada(n)).convert('RGB'),float)/255;a,b=q[:,:N],q[:,N:,0];f=col.mean((0,1))/a.mean((0,1));f=f.mean()*np.clip(f/f.mean(),.94,1.06);pieles[k]=(n,l,np.clip(a*f,0,1),b)
 HONDO={'teja':.05,'eternit':.03,'zinc':.03};tabla={}
 def guardar(fam):
     """Escribe la hoja de una familia ('' es la común) y vacía la lista para la siguiente."""
