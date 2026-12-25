@@ -8,134 +8,13 @@ function azar(seed){
  let state=seed>>>0
  return ()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
 }
-// Cada ramita se rasteriza una vez. Sus dos caras usan distintos valores de
-// verde y comparten el nervio. El extremo de inserción queda en (48,89).
-function ramita(tipo){
- const c=createCanvas(1,1);c.width=c.height=96
- const g=c.getContext('2d'),rnd=azar(14319+tipo)
- const tonos=tipo===0?['#476445','#658153','#89a366']:tipo===1?['#667d4b','#8b9e5c','#b0b976']:['#456c4d','#789274','#a4b3a0']
- g.strokeStyle=tipo===0?'#706748':'#72644c';g.lineWidth=1.7
- g.beginPath();g.moveTo(48,89);g.quadraticCurveTo(43,52,50,7);g.stroke()
- const n=[19,8,3][tipo]
- for(let i=0;i<n;i++)for(const s of [-1,1]){
-  const f=(i+(s+1)*.16)/n,x=47+3*f*f,y=84-70*f
-  const largo=(13+20*Math.sin(Math.PI*(.18+.73*f)))*(1-.41*f)
-  const dx=s*largo*(.78+.22*rnd()),dy=tipo===1?9+21*rnd():-8-14*rnd()
-  const ancho=tipo===0?3.2:4.7
-  const X=x+dx,Y=y+dy
-  if(tipo===2){
-   // Lámina palmada del yarumo con lóbulos y envés plateado.
-   g.strokeStyle='#9d9478';g.lineWidth=1.25
-   g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()
-   const r=13+3*rnd(),a=rnd()*.6
-   for(let k=0;k<8;k++){
-    const d=a+k*.7854,h=d+.393
-    g.fillStyle=tonos[(i+k%2)%3]
-    g.beginPath();g.moveTo(X,Y);g.lineTo(X+r*Math.cos(d),Y+r*.68*Math.sin(d))
-    g.lineTo(X+r*.55*Math.cos(h),Y+r*.38*Math.sin(h))
-    g.lineTo(X+r*Math.cos(d+.79),Y+r*.68*Math.sin(d+.79));g.fill()
-   }
-  }else{
-   const m=x+dx*.52,v=y+dy*.44
-   g.fillStyle=tonos[(i+(s===1?1:0))%2]
-   g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(m,v-ancho,X,Y)
-   g.quadraticCurveTo(m,v+ancho,x,y);g.fill()
-   g.fillStyle=tonos[1+i%2]
-   g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(m,v-ancho,X,Y)
-   g.quadraticCurveTo(m,v,x,y);g.fill()
-  }
- }
- return c
-}
-// La oclusión queda en la textura de los brotes interiores. Las sombras
-// proyectadas siguen usando el recorte alfa y la posición real del sol.
-function broteInterior(hoja){
- const c=createCanvas(1,1);c.width=hoja.width;c.height=hoja.height
- const g=c.getContext('2d');g.drawImage(hoja,0,0)
- g.globalCompositeOperation='source-atop'
- const luz=g.createLinearGradient(0,0,0,c.height)
- luz.addColorStop(0,'rgba(33,61,47,.24)');luz.addColorStop(1,'rgba(21,44,39,.56)')
- g.fillStyle=luz;g.fillRect(0,0,c.width,c.height)
- return c
-}
-function ramasEspeciales(g){
- for(let t=0;t<3;t++){
-  const hoja=ramita(t),interior=broteInterior(hoja),rnd=azar(2791+t),cx=596+166*t
-  g.save();g.translate(cx,590)
-  g.beginPath();g.rect(-76,-76,152,152);g.clip()
-  const n=t===0?25:t===1?25:19,brotes=[]
-  for(let j=0;j<n;j++){
-   const a=j*2.4,r=47*Math.sqrt((j+.45)/n)
-   const x=Math.cos(a)*r,y=Math.sin(a)*r*.90
-   const nudo=Math.sin(j%3*2.1)*13
-   g.strokeStyle='#675840';g.lineWidth=1.1
-   g.beginPath();g.moveTo(-2,65);g.quadraticCurveTo(nudo,37,nudo,22)
-   g.quadraticCurveTo(x*.56,13+y*.57,x,y);g.stroke()
-   brotes.push([x,y,nudo])
-  }
-  for(const [x,y,nudo] of brotes){
-   for(let j=0;j<3;j++){
-    const f=j===0?.58:1,px=nudo+(x-nudo)*f,py=22+(y-22)*f
-    const ang=t===1?(x<0?-1:1)*(2.27+.42*rnd()):Math.atan2(x,24-y)
-    g.save();g.translate(px,py);g.rotate(ang+(j-1)*.78+(.5-rnd())*.34)
-    const w=(t===2?35:40)+rnd()*11
-    g.drawImage(j===0||x*.75+y>27?interior:hoja,-w*.48,-w*.90,w,w);g.restore()
-   }
-  }
-  g.restore()
- }
-}
-function atlas(hojaRoble,hojaFresno){
+// Las seis copas salen de source/copas/copas.py, modeladas en Blender hoja por hoja. Lugar y lado de cada una.
+const COPAS={simple:[4,4,504],pinnada:[516,4,504],ancha:[4,516,504],aguja:[520,514,152],colgante:[686,514,152],palmeada:[852,514,152]}
+function atlas(copas){
  const c=createCanvas(1,1)
  c.width=c.height=1024
- const g=c.getContext('2d'),rnd=azar(93877)
- const hojas=[hojaRoble,hojaFresno].map(imagen=>{
-  const rama=createCanvas(1,1);rama.width=rama.height=128
-  const contexto=rama.getContext('2d')
-  contexto.imageSmoothingQuality='high'
-  contexto.drawImage(imagen,0,0,128,128)
-  return [rama,broteInterior(rama)]
- })
- for(let t=0;t<3;t++){
-   g.save()
-   g.translate((t%2)*512,Math.floor(t/2)*512)
-   g.beginPath();g.rect(10,10,492,492);g.clip()
-   // Horquillas visibles entre grupos de hojas, con huecos en el contorno.
-   // Se dibujan primero las ramas del fondo. Las tres siluetas comparten
-   // el mismo mapa de las señales y las dos texturas locales de hoja.
-   g.translate(256,249)
-   const n=[17,18,16][t],ramas=[]
-   g.lineCap='round'
-   for(let j=0;j<n;j++){
-     const a=j*2.39996+.36*t,r=(.71+rnd()*.284)*Math.sqrt(1-j/(n+2))
-     const x=Math.cos(a)*r*(t===1?165:185),y=Math.sin(a)*r*(t===2?153:181)
-     const k=(rnd()-.5)*38
-     g.lineWidth=3.1+rnd()*1.9;g.strokeStyle='#554533';g.beginPath()
-     g.moveTo(-3,181);g.quadraticCurveTo(k,146,k,105);g.quadraticCurveTo(x*.56,59+y*.43,x,y);g.stroke()
-     ramas.push([x,y,a])
-   }
-   // Los brotes nacen de la misma horquilla y apuntan hacia fuera.
-   // Escalonarlos a lo largo de la rama conserva huecos hasta el tronco.
-   for(const [x,y,a] of ramas){
-     const tex=hojas[rnd()<(t===1?.90:t===2?.13:.35)?1:0]
-     for(let k=0;k<6;k++){
-       const f=.32+.277*Math.floor(k/2),lateral=k%2?1:-1
-       const px=x*f,py=(1-f)*127+y*f
-       const dir=Math.atan2(x,97-y)+lateral*(.39+.52*rnd())
-       const w=(t===1?71:82)+rnd()*34+14*f
-       g.save();g.translate(px,py);g.rotate(dir+.12*Math.sin(a))
-       g.drawImage(tex[k<2||x*.46+y>50?1:0],-w*.53,-w*.96,w*1.06,w);g.restore()
-     }
-   }
-   const sombra=g.createRadialGradient(-16,-96,24,5,51,226)
-   sombra.addColorStop(0,'rgba(186,194,133,.16)')
-   sombra.addColorStop(.47,'rgba(57,76,40,.16)')
-   sombra.addColorStop(1,'rgba(29,47,42,.32)')
-   g.globalCompositeOperation='source-atop'
-   g.fillStyle=sombra;g.fillRect(-247,-239,494,492)
-   g.restore()
- }
- ramasEspeciales(g)
+ const g=c.getContext('2d')
+ for(const [k,[x,y,n]] of Object.entries(COPAS))g.drawImage(copas[k],x,y,n,n)
  for(let j=0;j<2;j++){
    const x=570+j*108
    g.fillStyle='#202421';g.fillRect(x-52,690,104,291)
@@ -235,5 +114,5 @@ function atlas(hojaRoble,hojaFresno){
  g.putImageData(datos,0,0)
  return c
 }
-const [roble,fresno]=await Promise.all(['oak','ash'].map(k=>loadImage('dist/'+k+'.webp')))
-await writeFile('dist/arbolado.webp',await atlas(roble,fresno).encode('webp',34))
+const copas=Object.fromEntries(await Promise.all(Object.keys(COPAS).map(async k=>[k,await loadImage('source/copas/'+k+'.webp')])))
+await writeFile('dist/arbolado.webp',await atlas(copas).encode('webp',62))
