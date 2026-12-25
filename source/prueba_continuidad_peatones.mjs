@@ -12,6 +12,7 @@ import {clone} from '../dist/SkeletonUtils.js'
 import {mergeGeometries} from '../dist/BufferGeometryUtils.js'
 import {crearMovilidad} from '../dist/movilidad.js'
 import {carriles,rutaPeatonal} from '../dist/carriles.js'
+import {prendas as prendasReales} from '../dist/prendasPersonas.js'
 
 globalThis.self=globalThis
 globalThis.createImageBitmap=async()=>({width:128,height:128})
@@ -30,7 +31,7 @@ for(let i=-1;i<=4;i++)for(let j=-3;j<=1;j++){
 const no=()=>false
 function escenario(mobile,bloqueo=no){
  const scene=new T.Scene(),deps={T,scene,mobile,hour:0,altura:()=>0,cars:[{sport:true}],bloqueo,
-  rutaPeatonal,carrilParalelo:ciclas.paralelo,enCorredor:no,hueco94:no,excavado:no,invasionTM:no,bloqueoTM:no,museoTM:null,personaDe:()=>0}
+  rutaPeatonal,carrilParalelo:ciclas.paralelo,enCorredor:no,hueco94:no,excavado:no,invasionTM:no,bloqueoTM:no,museoTM:null,personaDe:()=>0,prendasReales}
  return new Function(...Object.keys(deps),'gltf','clone','mergeGeometries',fuente+`
   mergeGeo=mergeGeometries
   plantillas.set(0,{gltf,clone,ciclos:ciclos(gltf),...unir(gltf,mergeGeo)})
@@ -107,10 +108,14 @@ function pruebasPuntuales(){
   assert.ok(q.g.userData.soloReflejo&&!q.g.visible)
   p.a=0;paso()
   assert.ok(q.g.visible&&!q.g.userData.soloReflejo)
-  const shader={uniforms:{},fragmentShader:T.ShaderLib.standard.fragmentShader}
+  const shader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader}
   q.material.onBeforeCompile(shader)
   assert.equal(shader.uniforms.coberturaPeaton,q.cobertura)
   assert.match(shader.fragmentShader,/coberturaPeaton<1\./)
+  // El tinte de la prenda llega a los dos programas y es propio de cada peatón.
+  assert.equal(shader.uniforms.tinte,q.tinte)
+  assert.match(shader.vertexShader,/esPrenda=prendaTenida;/)
+  assert.match(shader.fragmentShader,/esPrenda>\.5\)diffuseColor/)
  }
  {
   // Una acera con más personas que cupos. Al salir una por detrás, nadie
