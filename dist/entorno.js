@@ -247,11 +247,12 @@ export function entorno(T,scene,copia,camera,mats,planos,ligero,multiple=false,r
  // ya cargado, tras asentar el relieve y actualizar su matriz de mundo.
  const pendientes=new Set(),fachadas=new Map(),limites=new WeakMap()
  let vidrios=null
+ // Sólo vidrio quieto: el de los carros (BatchedMesh) está en coordenadas del carro y daba fachadas en el origen.
  function* anticiparVidrios(raiz){
   const hojas=[]
   raiz.traverse(o=>{
    const m=o.material
-   if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&m?.userData?.espejo&&!m.userData.soloEntorno&&m.visible)hojas.push(o)
+   if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.isBatchedMesh&&m?.userData?.espejo&&!m.userData.soloEntorno&&m.visible)hojas.push(o)
   })
   for(const o of hojas){yield* planos.anticipar(o);yield}
  }
@@ -259,7 +260,7 @@ export function entorno(T,scene,copia,camera,mats,planos,ligero,multiple=false,r
   const hojas=[]
   raiz.traverse(o=>{
    const m=o.material,g=o.geometry
-   if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!g.attributes.position||
+   if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.isBatchedMesh||!g.attributes.position||
       !m?.userData?.espejo||m.userData.soloEntorno||!m.visible)return
    if(!g.boundingBox)g.computeBoundingBox()
    // Usar los límites de la malla de vidrio. El suelo suele extender la

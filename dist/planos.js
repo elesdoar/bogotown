@@ -38,7 +38,8 @@ export function planos(T,camera,lienzo={width:707,height:1240},cupos=3){
   const {attributes:{position:p,uv},index}=mesh.geometry
   const indices=index?.array,total=indices?.length??p.count
   const grupos=new Map(),m=mesh.matrixWorld
-  for(let k=0;k<total;k+=3){
+  // Un índice con sobrante no trae un triángulo entero al final: leerlo daba NaN y apagaba todos los espejos.
+  for(let k=0;k+2<total;k+=3){
    if(k&&k%4608===0)yield
    const i=indices?indices[k]:k
    // En urbano la UV distingue medianeras, retornos y cubiertas de
