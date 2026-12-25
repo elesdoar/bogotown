@@ -249,10 +249,16 @@ export function esquinaSur({b,solid,rod,pad,sign,circle}){
  for(let k=0;k<10;k++)b.face('paint',[[6.673,.222,3.072],cabeza((k+1)*PI/5),cabeza(k*PI/5)],0x524b40)
  for(const k of [-1,1]){
   const x=k*3.52
-  for(let j=0;j<4;j++)pad('paving',0xe4d4ca,x+k*2.1,-5.12-j*1.82,4.27,1.818,.326,2.76)
+  for(let j=1;j<4;j++)pad('paving',0xe4d4ca,x+k*2.1,-5.12-j*1.82,4.27,1.818,.326,2.76)
+  // La losa de la esquina sigue la curva del sardinel; por fuera va el asfalto.
+  pad('paving',0xe4d4ca,k*6.652,-5.12,2.206,1.818,.326,2.76)
+  pad('road',0xb6b6bb,k*4.5,-4.94,2.3,2.4,.179,5.9)
+  const losa=a=>[k*(5.55-1.97*cos(a)),.326,-6.029+1.97*sin(a)],uv=q=>[q[0]/2.76,-q[2]/2.76]
   for(let j=0;j<6;j++){
-   const a=(j+.5)*PI/12
-   solid(0xbbb6a9,k*(5.55-2.03*cos(a)),.23,-6+2.03*sin(a),.166,.195,.54,k*a)
+   const a=(j+.5)*PI/12,q=[losa(j*PI/12),losa((j+1)*PI/12),[k*5.55,.326,-6.029]]
+   if(k<0)q.reverse()
+   b.face('paving',q,0xe4d4ca,q.flatMap(uv))
+   solid(0xbbb6a9,k*(5.55-2.03*cos(a)),.23,-6+2.03*sin(a),.166,.195,.54,-k*a)
   }
  }
  // PARE octogonal descolorido, doble papelera y armario de servicios.
