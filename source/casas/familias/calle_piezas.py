@@ -232,7 +232,18 @@ def piezas(l):
      ('drogueria','DROGUERÍA LA SALUD','MEDICAMENTOS · CONSULTA',bl,vd,TR),('drogueria','ÓPTICA VISIÓN','EXAMEN · MONTURAS',(220,230,236,255),az,GE),('drogueria','VETERINARIA HUELLAS','VACUNAS · BAÑO · CONCENTRADO',(70,150,150,255),bl,TR),
      ('fruver','FRUTAS Y VERDURAS','DIRECTO DEL CAMPO',vd,am,BK),('fruver','Fruver El Campesino','PAPA · PLÁTANO · CÍTRICOS',cr,vd,VE),
      ('moda','CREACIONES ANGIE','ROPA INTERIOR · PIJAMAS',(196,70,110,255),bl,BR),('moda','JEANS Y MODA','LEVANTACOLA · DETAL Y MAYOR',az,bl,IM),('moda','CALZADO EL CAMINANTE','BOTAS · TENIS · COLEGIAL',(104,64,38,255),cr,GE),
-     ('celulares','TECNOCELL','PANTALLAS · FORROS · CARGADORES',nn,(90,196,220,255),TR),('celulares','ELECTRODOMÉSTICOS','REPARAMOS LAVADORAS Y NEVERAS',bl,ro,AR)]
+     ('celulares','TECNOCELL','PANTALLAS · FORROS · CARGADORES',nn,(90,196,220,255),TR),('celulares','ELECTRODOMÉSTICOS','REPARAMOS LAVADORAS Y NEVERAS',bl,ro,AR),
+     ('tienda','DONDE CHEPE','CERVEZA FRÍA · PASABOCAS',nn,am,IM),('tienda','MINIMERCADO LA BENDICIÓN','GRANOS · LECHE · HUEVOS',bl,vd,TR),('tienda','Víveres Los Paisanos','DOMICILIOS AL BARRIO',(150,40,36,255),cr,GE),
+     ('panaderia','PANADERÍA SAN ISIDRO','MOGOLLA · ROSCÓN · CHOCOLATE',(236,212,150,255),(112,46,24,255),BK),('panaderia','Pan y Café Don Tulio','TINTO · AROMÁTICA · ALMOJÁBANA',(84,50,34,255),cr,GE),
+     ('peluqueria','PELUQUERÍA UNISEX','CORTES · TINTES · KERATINA',(48,150,160,255),bl,TR),('peluqueria','Barbería Don Nelson','CORTE CLÁSICO Y BARBA',(128,28,34,255),bl,GE),
+     ('ferreteria','FERRETERÍA EL TORNILLO','PINTURAS · BROCAS · PLOMERÍA',na,nn,IM),('ferreteria','ORNAMENTACIÓN','PUERTAS · REJAS · SOLDADURA',(70,78,86,255),am,AR),
+     ('papeleria','LA FOTOCOPIA','IMPRESIONES · ANILLADOS · TRABAJOS',am,az,BK),('papeleria','Papelería y Regalos Sarita','TARJETAS · CARTELERAS · ÚTILES',(238,198,214,255),mo,TR),
+     ('comida','PIQUETEADERO EL RANCHO','FRITANGA · CHICHARRÓN · PAPA CRIOLLA',(122,60,30,255),am,IM),('comida','JUGOS Y ENSALADAS','SALPICÓN · FRUTA PICADA · AVENA',(108,168,70,255),bl,TR),('comida','AJIACO Y ALGO MÁS','ALMUERZOS DE LUNES A SÁBADO',cr,ro,GE),
+     ('miscelanea','Cacharrería El Detalle','HOGAR · JUGUETES · REGALOS',az,bl,VE),('miscelanea','VARIEDADES YULIETH','HILOS · BOTONES · MAQUILLAJE',(232,120,150,255),nn,TR),
+     ('llantas','MONTALLANTAS DÍA Y NOCHE','DESPINCHE · BALANCEO · AIRE',bl,ro,BK),('carnes','FAMA LA ESPECIAL','RES · CERDO · POLLO CAMPESINO',(170,30,34,255),am,IM),
+     ('drogueria','DROGUERÍA DEL BARRIO','GENÉRICOS · TENSIÓN · DOMICILIOS',az,bl,AR),('fruver','LA HUERTA DE LA VEREDA','HORTALIZAS · FRUTA · HIERBAS',(66,110,50,255),cr,GE),
+     ('moda','SASTRERÍA','ARREGLOS · CREMALLERAS · DOBLADILLOS',cr,nn,GE),('moda','UNIFORMES EL COLEGIAL','SUDADERAS · JARDINERAS · CAMISAS',vd,bl,AR),('moda','Zapatería y Remontadora','TAPAS · SUELAS · COSTURA',(58,46,40,255),am,VE),
+     ('celulares','ACCESORIOS Y MINUTOS','CARGADORES · FORROS · RECARGAS',na,bl,BK),('celulares','SERVICIO TÉCNICO CELULAR','PANTALLAS · BATERÍAS · DESBLOQUEOS',(224,232,238,255),az,TR),('celulares','VIDEOJUEGOS LA CONSOLA','ALQUILER POR HORAS · CONTROLES',mo,(150,230,120,255),IM)]
     n={};avisos=[]
     for rubro,t,sub,f,c,letra in A:i=n.get(rubro,0);n[rubro]=i+1;avisos.append((f'ca_a_{rubro}{i}',2.8,.62,l.aviso(t,sub,f,c,letra)))
     G=[('SKAZ',(236,196,60,255),(28,28,34,255)),('DREY',(120,196,96,255),(30,44,30,255)),('LOKOS',(204,72,66,255),(30,22,24,255)),('KENSY',(222,130,176,255),(66,26,70,255)),('BTA',(240,238,232,255),(196,44,44,255)),('RIOT',(110,150,214,255),(24,28,56,255)),('PAZ',(250,250,244,255),(44,96,70,255)),('ÑERO',(232,150,60,255),(52,30,24,255)),('LUNA',(168,140,210,255),(36,26,60,255))]
